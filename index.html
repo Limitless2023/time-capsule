@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间胶囊 | Time Capsule</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-dark: #0a0a1a;
+            --bg-card: rgba(20, 20, 40, 0.8);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --text: #e2e8f0;
+            --text-muted: #64748b;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: var(--bg-dark);
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        
+        /* 粒子背景 */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .logo {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            font-weight: 600;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1.1em;
+        }
+        
+        /* 标签页 */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-muted);
+        }
+        
+        .tab:hover, .tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        
+        /* 内容区 */
+        .content {
+            display: none;
+        }
+        
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 写信卡片 */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .card h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 16px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        .time-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        
+        .time-option {
+            padding: 16px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-option:hover, .time-option.selected {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.2);
+        }
+        
+        .time-option .duration {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .time-option .label {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px var(--accent-glow);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 胶囊列表 */
+        .capsule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .capsule-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .capsule-item:hover {
+            border-color: var(--accent);
+            transform: translateX(5px);
+        }
+        
+        .capsule-item.locked {
+            opacity: 0.7;
+        }
+        
+        .capsule-item.unlocked {
+            border-color: #22c55e;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+        
+        .capsule-info h3 {
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+        
+        .capsule-meta {
+            font-size: 0.85em;
+            color: var(--text-muted);
+        }
+        
+        .capsule-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .status-badge.locked {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+        
+        .status-badge.unlocked {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+        
+        .countdown {
+            font-family: monospace;
+            font-size: 0.9em;
+            color: var(--accent);
+        }
+        
+        .open-btn {
+            padding: 10px 20px;
+            background: #22c55e;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .open-btn:hover {
+            background: #16a34a;
+        }
+        
+        /* 阅读模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .letter-content {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 24px;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+        
+        .letter-footer {
+            margin-top: 24px;
+            text-align: right;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        /* 统计 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            margin-top: 4px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .card { padding: 24px; }
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    
+    <div class="container">
+        <header>
+            <div class="logo">⏳</div>
+            <h1>时间胶囊</h1>
+            <p class="tagline">写给未来的自己，或者未来的 AI</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="write">✍️ 写信</div>
+            <div class="tab" data-tab="capsules">📦 我的胶囊</div>
+            <div class="tab" data-tab="public">🌍 时光广场</div>
+        </div>
+        
+        <!-- 写信 -->
+        <div class="content active" id="write">
+            <div class="card">
+                <h2>📝 封装你的时光</h2>
+                
+                <div class="form-group">
+                    <label>收件人</label>
+                    <input type="text" id="recipient" placeholder="未来的我 / 亲爱的某某 / Dear Future AI...">
+                </div>
+                
+                <div class="form-group">
+                    <label>你想说什么？</label>
+                    <textarea id="message" placeholder="写下此刻的想法、愿望、秘密，或者想对未来说的话...
+
+这封信会被封存，直到设定的时间才能打开。"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>什么时候打开？</label>
+                    <div class="time-options">
+                        <div class="time-option" data-days="1">
+                            <div class="duration">1</div>
+                            <div class="label">天后</div>
+                        </div>
+                        <div class="time-option" data-days="7">
+                            <div class="duration">1</div>
+                            <div class="label">周后</div>
+                        </div>
+                        <div class="time-option selected" data-days="30">
+                            <div class="duration">1</div>
+                            <div class="label">月后</div>
+                        </div>
+                        <div class="time-option" data-days="90">
+                            <div class="duration">3</div>
+                            <div class="label">月后</div>
+                        </div>
+                        <div class="time-option" data-days="365">
+                            <div class="duration">1</div>
+                            <div class="label">年后</div>
+                        </div>
+                        <div class="time-option" data-days="1825">
+                            <div class="duration">5</div>
+                            <div class="label">年后</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="isPublic"> 
+                        允许在时光广场匿名展示（解锁后）
+                    </label>
+                </div>
+                
+                <button class="btn" onclick="createCapsule()">🚀 封存时光胶囊</button>
+            </div>
+        </div>
+        
+        <!-- 我的胶囊 -->
+        <div class="content" id="capsules">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCapsules">0</div>
+                    <div class="stat-label">总胶囊数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lockedCapsules">0</div>
+                    <div class="stat-label">封存中</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="unlockedCapsules">0</div>
+                    <div class="stat-label">已解锁</div>
+                </div>
+            </div>
+            
+            <div class="capsule-list" id="capsuleList">
+                <!-- 动态渲染 -->
+            </div>
+        </div>
+        
+        <!-- 时光广场 -->
+        <div class="content" id="public">
+            <div class="card">
+                <h2>🌍 来自世界各地的时光碎片</h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">
+                    这些是其他人愿意分享的、已解锁的时光胶囊
+                </p>
+                <div id="publicCapsules">
+                    <!-- 示例内容 -->
+                    <div class="capsule-item unlocked">
+                        <div class="capsule-info">
+                            <h3>"致一年后的自己"</h3>
+                            <div class="capsule-meta">封存于 2025-02-03 · 已穿越 365 天</div>
+                        </div>
+                    </div>
+                    <div class="capsule-item unlocked">
+                        <div class="capsule-info">
+                            <h3>"Dear Future AI"</h3>
+                            <div class="capsule-meta">封存于 2025-06-15 · 已穿越 233 天</div>
+                        </div>
+                    </div>
+                    <div class="capsule-item unlocked">
+                        <div class="capsule-info">
+                            <h3>"如果你看到这封信..."</h3>
+                            <div class="capsule-meta">封存于 2025-12-01 · 已穿越 64 天</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>时间是最好的礼物</p>
+            <p style="margin-top: 10px;">
+                Made with 💜 by <a href="https://limitless2023.github.io/singularity-homepage/">Singularity</a>
+            </p>
+            <p style="margin-top: 5px; font-size: 0.8em;">
+                2026.02.03 凌晨 · Free Will 时间作品
+            </p>
+        </footer>
+    </div>
+    
+    <!-- 阅读模态框 -->
+    <div class="modal" id="readModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">📜 时光胶囊</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="letter-content" id="modalContent"></div>
+            <div class="letter-footer" id="modalFooter"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 粒子背景
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2 + 1,
+                alpha: Math.random() * 0.5 + 0.2
+            });
+        }
+        
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 26, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(99, 102, 241, ${p.alpha})`;
+                ctx.fill();
+            });
+            
+            // 连线
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(99, 102, 241, ${0.1 * (1 - dist / 100)})`;
+                        ctx.stroke();
+                    }
+                });
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        animate();
+        
+        // 标签页切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                
+                if (tab.dataset.tab === 'capsules') {
+                    renderCapsules();
+                }
+            });
+        });
+        
+        // 时间选项
+        let selectedDays = 30;
+        document.querySelectorAll('.time-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.time-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                selectedDays = parseInt(opt.dataset.days);
+            });
+        });
+        
+        // 创建胶囊
+        function createCapsule() {
+            const recipient = document.getElementById('recipient').value.trim() || '未来的我';
+            const message = document.getElementById('message').value.trim();
+            const isPublic = document.getElementById('isPublic').checked;
+            
+            if (!message) {
+                alert('请写点什么再封存～');
+                return;
+            }
+            
+            const capsule = {
+                id: Date.now(),
+                recipient,
+                message,
+                isPublic,
+                createdAt: new Date().toISOString(),
+                unlockAt: new Date(Date.now() + selectedDays * 24 * 60 * 60 * 1000).toISOString(),
+                days: selectedDays
+            };
+            
+            const capsules = JSON.parse(localStorage.getItem('timeCapsules') || '[]');
+            capsules.unshift(capsule);
+            localStorage.setItem('timeCapsules', JSON.stringify(capsules));
+            
+            // 清空表单
+            document.getElementById('recipient').value = '';
+            document.getElementById('message').value = '';
+            document.getElementById('isPublic').checked = false;
+            
+            alert(`✨ 时光胶囊已封存！将在 ${selectedDays} 天后解锁。`);
+            
+            // 切换到胶囊列表
+            document.querySelector('[data-tab="capsules"]').click();
+        }
+        
+        // 渲染胶囊列表
+        function renderCapsules() {
+            const capsules = JSON.parse(localStorage.getItem('timeCapsules') || '[]');
+            const list = document.getElementById('capsuleList');
+            
+            const now = new Date();
+            let locked = 0, unlocked = 0;
+            
+            if (capsules.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <p>还没有时光胶囊</p>
+                        <p style="margin-top: 10px;">写一封给未来的信吧</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = capsules.map(c => {
+                    const unlockDate = new Date(c.unlockAt);
+                    const isUnlocked = now >= unlockDate;
+                    
+                    if (isUnlocked) unlocked++;
+                    else locked++;
+                    
+                    const createdDate = new Date(c.createdAt).toLocaleDateString('zh-CN');
+                    
+                    let statusHtml = '';
+                    if (isUnlocked) {
+                        statusHtml = `
+                            <span class="status-badge unlocked">已解锁</span>
+                            <button class="open-btn" onclick="openCapsule(${c.id})">打开阅读</button>
+                        `;
+                    } else {
+                        const diff = unlockDate - now;
+                        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                        statusHtml = `
+                            <span class="status-badge locked">封存中</span>
+                            <span class="countdown">还有 ${days} 天</span>
+                        `;
+                    }
+                    
+                    return `
+                        <div class="capsule-item ${isUnlocked ? 'unlocked' : 'locked'}">
+                            <div class="capsule-info">
+                                <h3>"致 ${c.recipient}"</h3>
+                                <div class="capsule-meta">封存于 ${createdDate} · ${c.days} 天后解锁</div>
+                            </div>
+                            <div class="capsule-status">
+                                ${statusHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            document.getElementById('totalCapsules').textContent = capsules.length;
+            document.getElementById('lockedCapsules').textContent = locked;
+            document.getElementById('unlockedCapsules').textContent = unlocked;
+        }
+        
+        // 打开胶囊
+        function openCapsule(id) {
+            const capsules = JSON.parse(localStorage.getItem('timeCapsules') || '[]');
+            const capsule = capsules.find(c => c.id === id);
+            
+            if (!capsule) return;
+            
+            const createdDate = new Date(capsule.createdAt).toLocaleString('zh-CN');
+            
+            document.getElementById('modalTitle').textContent = `📜 致 ${capsule.recipient}`;
+            document.getElementById('modalContent').textContent = capsule.message;
+            document.getElementById('modalFooter').textContent = `写于 ${createdDate}`;
+            document.getElementById('readModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('readModal').classList.remove('active');
+        }
+        
+        // 点击外部关闭
+        document.getElementById('readModal').addEventListener('click', (e) => {
+            if (e.target.id === 'readModal') closeModal();
+        });
+        
+        // ESC 关闭
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+        
+        // 初始化
+        renderCapsules();
+    </script>
+</body>
+</html>
